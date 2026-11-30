@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>枰上</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="brand">
+      <span class="brand-char">枰</span>
+      <span class="brand-sub">上</span>
+    </div>
+    <div class="hud-stats">
+      <span class="stat">回合<b id="turn">0</b></span>
+      <span class="stat">得分<b id="score">0</b></span>
+      <button class="btn" id="restart" type="button">重开</button>
+    </div>
+  </header>
+
+  <!-- 十字火炮觉醒提示：左侧滑入大卡片（象棋木纹风格） -->
+  <aside class="crossbeam-notice" id="cross-beam-banner" hidden>
+    <div class="cb-seal">觉醒</div>
+    <div class="cb-title">势不可挡</div>
+    <div class="cb-body">
+      <p>你的下一次移动落子时，</p>
+      <p>将在<strong>落点</strong>引爆<strong class="cb-kw">十字火炮</strong>，</p>
+      <p>沿四个正方向摧毁沿途所有敌子！</p>
+    </div>
+    <button class="cb-confirm" id="cb-confirm">我知道了</button>
+    <div class="cb-sign">⚡ 十字火炮 · 一触即发</div>
+  </aside>
+
+  <div class="wave" id="wave">
+    <div class="wave-pieces" id="wave-pieces"></div>
+    <div class="wave-meta">
+      <span class="wave-label">下一波</span>
+      <span class="wave-turns" id="wave-turns"></span>
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <svg class="grid" viewBox="0 0 880 980" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#5a3f26" stroke-width="2">
+        <!-- 横线 10 条 -->
+        <line x1="40" y1="40"  x2="840" y2="40"/>
+        <line x1="40" y1="140" x2="840" y2="140"/>
+        <line x1="40" y1="240" x2="840" y2="240"/>
+        <line x1="40" y1="340" x2="840" y2="340"/>
+        <line x1="40" y1="440" x2="840" y2="440"/>
+        <line x1="40" y1="540" x2="840" y2="540"/>
+        <line x1="40" y1="640" x2="840" y2="640"/>
+        <line x1="40" y1="740" x2="840" y2="740"/>
+        <line x1="40" y1="840" x2="840" y2="840"/>
+        <line x1="40" y1="940" x2="840" y2="940"/>
+        <!-- 竖线 9 条，内侧七条在河界（y=440→540）处断开 -->
+        <line x1="40"  y1="40" x2="40"  y2="940"/>
+        <line x1="840" y1="40" x2="840" y2="940"/>
+        <line x1="140" y1="40" x2="140" y2="440"/>
+        <line x1="140" y1="540" x2="140" y2="940"/>
+        <line x1="240" y1="40" x2="240" y2="440"/>
+        <line x1="240" y1="540" x2="240" y2="940"/>
+        <line x1="340" y1="40" x2="340" y2="440"/>
+        <line x1="340" y1="540" x2="340" y2="940"/>
+        <line x1="440" y1="40" x2="440" y2="440"/>
+        <line x1="440" y1="540" x2="440" y2="940"/>
+        <line x1="540" y1="40" x2="540" y2="440"/>
+        <line x1="540" y1="540" x2="540" y2="940"/>
+        <line x1="640" y1="40" x2="640" y2="440"/>
+        <line x1="640" y1="540" x2="640" y2="940"/>
+        <line x1="740" y1="40" x2="740" y2="440"/>
+        <line x1="740" y1="540" x2="740" y2="940"/>
+        <!-- 九宫斜线 -->
+        <line x1="340" y1="40"  x2="540" y2="240"/>
+        <line x1="540" y1="40"  x2="340" y2="240"/>
+        <line x1="340" y1="740" x2="540" y2="940"/>
+        <line x1="540" y1="740" x2="340" y2="940"/>
+      </g>
+      <rect x="40" y="40" width="800" height="900" fill="none" stroke="#3d2a17" stroke-width="6"/>
+      <!-- 楚河汉界在棋盘正中（y=490 为 row4/row5 间隙中点） -->
+      <text class="river" x="270" y="505" text-anchor="middle">楚 河</text>
+      <text class="river" x="610" y="505" text-anchor="middle">漢 界</text>
+    </svg>
+    <div class="layer" id="layer">
+      <div class="marks" id="marks"></div>
+    </div>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="panel">
+        <p class="panel-kicker">本局结束</p>
+        <h2 class="panel-title" id="death-title">被 兵 吃了</h2>
+        <div class="panel-stats">
+          <div><b id="final-score">0</b><span>得分</span></div>
+          <div><b id="final-turn">0</b><span>回合</span></div>
+          <div><b id="best-score">0</b><span>最高</span></div>
+        </div>
+        <button class="btn btn-primary" id="again" type="button">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">点击「車」选中，再点击虚线格移动</p>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     十字火炮 SVG 特效（移植自参考 beam 光效）
+     feTurbulence + feDisplacementMap 滤波器 = 真实火焰紊流
+     分层：gDim 暗层 → aura 外焰 → envelope 中焰 → core 蓝白核 → burst 爆核
+     ═══════════════════════════════════════════════════════════ -->
+<svg class="beam-defs" aria-hidden="true">
+  <defs>
+    <!-- 渐变：从源头蓝白核 → 末端橙红烟，真实火焰色序 -->
+    <radialGradient id="beamAura" cx=".5" cy=".5" r=".5">
+      <stop offset="0"   stop-color="#ff9a00" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="#ff6a00" stop-opacity=".55"/>
+      <stop offset=".8"  stop-color="#c84800" stop-opacity=".20"/>
+      <stop offset="1"   stop-color="#c84800" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beamYellow" cx=".5" cy=".5" r=".5">
+      <stop offset="0"   stop-color="#fff7c0" stop-opacity="1"/>
+      <stop offset=".4"  stop-color="#ffd83a" stop-opacity=".95"/>
+      <stop offset=".68" stop-color="#ff9a00" stop-opacity=".70"/>
+      <stop offset=".88" stop-color="#ff7a00" stop-opacity=".25"/>
+      <stop offset="1"   stop-color="#ff7a00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beamWhiteHot" cx=".5" cy=".5" r=".5">
+      <stop offset="0"   stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset=".55" stop-color="#fffbe0" stop-opacity=".95"/>
+      <stop offset=".8"  stop-color="#fff2a8" stop-opacity=".50"/>
+      <stop offset="1"   stop-color="#fff2a8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beamOrb" cx=".5" cy=".5" r=".5">
+      <stop offset="0"   stop-color="#fffef5" stop-opacity=".95"/>
+      <stop offset=".6"  stop-color="#ffefc8" stop-opacity=".55"/>
+      <stop offset="1"   stop-color="#ffefc8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 紊流滤波器：feTurbulence + feDisplacementMap = 火焰在抖动 -->
+    <filter id="warpFlame" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.034" numOctaves="4" seed="7" result="n">
+        <animate attributeName="baseFrequency" dur="5s" values="0.012 0.034;0.014 0.04;0.012 0.034" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="42" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.4 0.6"/>
+    </filter>
+    <filter id="warpStreak" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="turbulence" baseFrequency="0.004 0.11" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="80" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="2 0.7"/>
+    </filter>
+    <filter id="soft3"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="soft6"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="hblur"><feGaussianBlur stdDeviation="4 1.5"/></filter>
+  </defs>
+</svg>
+
+<script src="game.js"></script>
+</body>
+</html>
