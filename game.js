@@ -19,7 +19,6 @@
     nextId: 1,
     over: false,
     killer: null,    // 吃掉你的那枚棋子
-    deadRook: null,  // 被吃前车的引用（供结算文案查询炮架）
     trapped: false,  // 被彻底围死
     gens: 0,         // 已经生成过几波
     sinceSpawn: 0,   // 距离上一波过了几回合
@@ -1227,23 +1226,6 @@
     return null;
   }
 
-  // 炮与目标之间隔着的炮架
-  function cannonScreenOf(cannon, target) {
-    const occ = occupancy();
-    const dc = Math.sign(target.col - cannon.col);
-    const dr = Math.sign(target.row - cannon.row);
-    let col = cannon.col + dc;
-    let row = cannon.row + dr;
-
-    while (inBounds(col, row)) {
-      const piece = occ.get(posKey(col, row));
-      if (piece) return piece;
-      col += dc;
-      row += dr;
-    }
-    return null;
-  }
-
   // 敌人回合：判定被吃 → 之后 M6/M7 在这里补「逃跑 → 生成」
   function resolveEnemyPhase() {
     const rook = playerRook();
@@ -1252,7 +1234,6 @@
     const killer = findKiller(rook);
     if (killer) {
       state.killer = killer;
-      state.deadRook = rook;   // 保存车引用，供结算文案查炮架（车会在动画中从数据层移除）
       state.busy = true;   // 锁输入，动画期间不响应点击
       // 非炮：滑到车的位置盖住；炮：远程攻击，原位不动
       if (killer.type !== 'cannon') {
@@ -1295,25 +1276,18 @@
     }
   }
 
-  function causeText() {
-    if (state.trapped) return '你被自己的猎物围死了';
-
-    const killer = state.killer;
-    if (!killer) return '你被吃掉了';
-
-    const name = PIECE_CHAR[killer.type] || '棋';
-    if (killer.type === 'cannon') {
-      // 动画中车已从数据层移除，优先用 deadRook 兜底查炮架
-      const rook = state.deadRook || playerRook();
-      const screen = rook ? cannonScreenOf(killer, rook) : null;
-      return `被 ${name} 隔着 ${screen ? PIECE_CHAR[screen.type] : '一子'} 打死`;
-    }
-    return `被 ${name} 吃了`;
+  // 结算标题：按最终得分给评价
+  function scoreTitle(score) {
+    if (score < 1000) return '回家练练吧';
+    if (score < 2000) return '勉强及格吧';
+    if (score < 3000) return '哎哟不错哦';
+    if (score < 4000) return '断了';
+    return '恭喜四千加！！！';
   }
 
   function showResult() {
     saveBest();
-    deathTitleEl.textContent = causeText();
+    deathTitleEl.textContent = scoreTitle(state.score);
     finalScoreEl.textContent = state.score;
     finalTurnEl.textContent = state.turn;
     bestScoreEl.textContent = readBest();
@@ -1355,7 +1329,6 @@
   function resetState() {
     state.over = false;
     state.killer = null;
-    state.deadRook = null;
     state.trapped = false;
     state.turn = 0;
     state.score = 0;
@@ -1458,17 +1431,19 @@
     }, 50);
   }
 
-  // 十字火炮 banner 的"我知道了"按钮：只隐藏 banner，不清 pendingCrossBeam（下次 moveSelected 仍会转正）
-  const cbConfirm = document.getElementById('cb-confirm');
-  if (cbConfirm) cbConfirm.addEventListener('click', () => {
+  // 十字火炮技能提示：点击整条即可关闭（不 clean pendingCrossBeam，下次 moveSelected 仍会转正）
+  if (crossBeamBannerEl) crossBeamBannerEl.addEventListener('click', () => {
     crossBeamBannerEl.classList.remove('crossbeam-in');
     crossBeamBannerEl.hidden = true;
     if (state._bannerTimer) { clearTimeout(state._bannerTimer); state._bannerTimer = null; }
   });
 
-  // 统一弹 banner + 2.5s 自动隐藏
+  // 统一弹 banner + 3.4s 自动隐藏（与 3.2s 滑入滑出动画对齐）
   function showBanner() {
     if (!crossBeamBannerEl) return;
+    // 对齐到棋盘上方（「下一波 X 回合后」下面）
+    const b = boardEl.getBoundingClientRect();
+    crossBeamBannerEl.style.top = Math.max(8, b.top - 2) + 'px';
     crossBeamBannerEl.hidden = false;
     void crossBeamBannerEl.offsetWidth;
     crossBeamBannerEl.classList.add('crossbeam-in');
@@ -1477,13 +1452,17 @@
       crossBeamBannerEl.classList.remove('crossbeam-in');
       crossBeamBannerEl.hidden = true;
       state._bannerTimer = null;
-    }, 2500);
+    }, 3400);
   }
 
-  restartEl.addEventListener('click', startGame);
-  againEl.addEventListener('click', startGame);
+  // ?test 开启测试版：每次重开都摆「车旁裸将」，重开即可吃将军
+  const isTest = new URLSearchParams(location.search).has('test');
+  const roundFn = isTest ? newRoundTest : newRound;
 
-  startGame();
+  restartEl.addEventListener('click', roundFn);
+  againEl.addEventListener('click', roundFn);
+
+  roundFn();
 
   // —— 调试入口：在 Console 里直接触发十字火炮 ——
   window.__debugBeam = (col = 4, row = 4) => triggerCrossBeam(col, row);

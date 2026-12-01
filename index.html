@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>枰上</title>
+<title>飙车</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
 <main class="app">
   <header class="hud">
     <div class="brand">
-      <span class="brand-char">枰</span>
-      <span class="brand-sub">上</span>
+      <span class="brand-char">飙</span>
+      <span class="brand-sub">车</span>
     </div>
     <div class="hud-stats">
       <span class="stat">回合<b id="turn">0</b></span>
@@ -23,18 +23,8 @@
     </div>
   </header>
 
-  <!-- 十字火炮觉醒提示：左侧滑入大卡片（象棋木纹风格） -->
-  <aside class="crossbeam-notice" id="cross-beam-banner" hidden>
-    <div class="cb-seal">觉醒</div>
-    <div class="cb-title">势不可挡</div>
-    <div class="cb-body">
-      <p>你的下一次移动落子时，</p>
-      <p>将在<strong>落点</strong>引爆<strong class="cb-kw">十字火炮</strong>，</p>
-      <p>沿四个正方向摧毁沿途所有敌子！</p>
-    </div>
-    <button class="cb-confirm" id="cb-confirm">我知道了</button>
-    <div class="cb-sign">⚡ 十字火炮 · 一触即发</div>
-  </aside>
+  <!-- 十字火炮技能提示：贴屏幕左缘滑入的「势不可挡」（JS 对齐到棋盘上方） -->
+  <aside class="crossbeam-notice" id="cross-beam-banner" hidden><span class="cb-text">势不可挡</span></aside>
 
   <div class="wave" id="wave">
     <div class="wave-pieces" id="wave-pieces"></div>

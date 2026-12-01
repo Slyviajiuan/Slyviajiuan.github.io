@@ -75,124 +75,72 @@ body {
 
 .hud-stats { display: flex; align-items: center; gap: 16px; }
 
-/* ========== 十字火炮觉醒提示（左侧滑入 · 象棋木纹风格） ========== */
+/* ========== 十字火炮技能提示：棋盘顶部（回合刷新下方）「势不可挡」 ========== */
 
+/* 象棋血旗 · 势不可挡：贴屏幕左缘的全幅战旗 + 赤金质感 + 毛笔字，霸气有攻击性 */
 .crossbeam-notice {
   position: fixed;
-  top: 92px;
-  left: -340px;                          /* 初始藏在屏幕左外 */
-  width: 300px;
-  padding: 22px 24px 20px;
-  border-radius: 0 14px 14px 0;
-  z-index: 100;
-  color: #f0d78c;
-  font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", "Songti SC", serif;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      rgba(0, 0, 0, .08) 0 2px,
-      transparent 2px 14px
-    ),
-    linear-gradient(160deg, #2a1a08 0%, #3d2511 55%, #4a2d14 100%);
-  border: 2px solid #c9a057;
-  border-left: 4px solid #c9a057;
+  left: 0;                           /* 左边缘一直延到屏幕左缘贴合 */
+  top: 130px;                        /* 兜底值：JS 会按棋盘位置覆盖 */
+  z-index: 60;
+  padding: 7px 40px 9px 24px;
+  white-space: nowrap;
+  transform-origin: left center;
+  transform: translateX(-120%) skewX(-8deg);
+  opacity: 0;
+  pointer-events: none;              /* 不拦截对棋盘的点击 */
+  border-radius: 0 10px 10px 0;      /* 左侧不出圆角，和屏幕边缘相接 */
+  border: 1.5px solid rgba(255, 196, 96, .9);
+  border-left: none;                 /* 去掉左边框，直接贴着屏幕边缘 */
+  background:                        /* 更深的半透明底：透出棋盘又不失质感 */
+    linear-gradient(180deg, rgba(38, 12, 8, .72), rgba(12, 4, 3, .78));
   box-shadow:
-    0 0 0 2px rgba(201, 160, 87, .25),
-    0 10px 32px rgba(0, 0, 0, .6),
-    inset 0 0 40px rgba(0, 0, 0, .35);
-  transition: left .6s cubic-bezier(.22, 1.2, .36, 1);
+    0 0 24px rgba(235, 55, 22, .5),          /* 红焰外发光 */
+    0 8px 20px rgba(0, 0, 0, .38),           /* 投影 */
+    inset 0 1px 0 rgba(255, 225, 160, .5),   /* 顶边金线 */
+    inset -1px 0 0 rgba(255, 190, 90, .35);
 }
-.crossbeam-notice:not([hidden]).crossbeam-in { left: 0; }
-
-/* 呼吸光：banner 顶部金色微光缓慢脉冲 */
-.crossbeam-notice:not([hidden]).crossbeam-in::before {
+/* 底部金色战纹 */
+.crossbeam-notice::after {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(255, 200, 80, .9), transparent);
-  animation: banner-breathe 2.8s ease-in-out infinite;
-  pointer-events: none;
+  left: 10px; right: 16px; bottom: 3px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 210, 120, .2), rgba(255, 210, 120, .75) 40%, transparent);
 }
-@keyframes banner-breathe {
-  0%, 100% { opacity: .25; }
-  50%      { opacity: 1; }
+
+/* 毛笔字：反向斜切抵消容器倾斜，火金描边发光 */
+.cb-text {
+  display: inline-block;
+  transform: skewX(8deg);
+  font-family: "Ma Shan Zheng", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-size: clamp(20px, 7cqw, 34px);
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-indent: .12em;
+  line-height: 1;
+  color: #ffe08a;
+  text-shadow:
+    0 0 12px rgba(0, 0, 0, .6),              /* 暗晕：透明底上也清晰 */
+    0 0 6px rgba(255, 205, 110, .95),
+    0 0 16px rgba(240, 90, 30, .8),
+    0 0 30px rgba(210, 30, 15, .55),
+    0 2px 3px rgba(0, 0, 0, .85);
+}
+
+/* 从左上角缓慢滑入 → 停留 → 缓慢滑回左边（自然、不抖） */
+.crossbeam-notice:not([hidden]).crossbeam-in {
+  animation: cb-slide 3.2s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+@keyframes cb-slide {
+  0%   { opacity: 0; transform: translateX(-120%) skewX(-8deg); }
+  24%  { opacity: 1; transform: translateX(0)     skewX(-8deg); }  /* 平滑滑入 */
+  72%  { opacity: 1; transform: translateX(0)     skewX(-8deg); }  /* 停留 */
+  100% { opacity: 0; transform: translateX(-120%) skewX(-8deg); }  /* 平滑滑回 */
 }
 
 /* 隐藏状态强制 display:none */
 .crossbeam-notice[hidden] { display: none; }
-
-/* 右上角"觉醒"印章 */
-.cb-seal {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-family: "Ma Shan Zheng", serif;
-  color: #fff7d8;
-  background: linear-gradient(135deg, #b91c1c, #dc2626);
-  border: 2px solid #f5d76e;
-  border-radius: 4px;
-  box-shadow: 0 3px 8px rgba(0,0,0,.5);
-  transform: rotate(-8deg);
-}
-
-.cb-title {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  line-height: 1;
-  margin-bottom: 14px;
-  color: #ffe39a;
-  text-shadow:
-    0 0 10px rgba(245, 158, 11, .5),
-    0 2px 3px rgba(0,0,0,.6);
-  border-bottom: 1px dashed rgba(201, 160, 87, .45);
-  padding-bottom: 10px;
-}
-
-.cb-body {
-  font-size: 17px;
-  line-height: 1.8;
-  letter-spacing: .04em;
-  color: #e5c98a;
-}
-.cb-body p { margin: 0; }
-.cb-kw {
-  color: #ffb142;
-  font-weight: 700;
-  text-shadow: 0 0 6px rgba(255, 140, 40, .7);
-}
-.cb-body strong { color: #fff1b8; }
-
-.cb-sign {
-  margin-top: 14px;
-  font-size: 13px;
-  text-align: right;
-  color: #b08d4a;
-  letter-spacing: .12em;
-}
-
-/* 确认按钮：象棋棋子风（木纹+金字+红底） */
-.cb-confirm {
-  width: 120px;
-  height: 38px;
-  margin: 18px auto 0;
-  display: block;
-  font-family: "Ma Shan Zheng", "KaiTi", serif;
-  font-size: 19px;
-  letter-spacing: .22em;
-  color: #fff3d0;
-  background: radial-gradient(circle at 50% 40%, #c92a1a 0%, #9e1b10 60%, #6a1108 100%);
-  border: 2px solid rgba(255, 215, 140, .7);
-  border-radius: 50%;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,220,160,.45), inset 0 -2px 3px rgba(0,0,0,.35);
-  transition: transform .15s, box-shadow .15s;
-}
-.cb-confirm:hover { transform: scale(1.06); box-shadow: 0 3px 8px rgba(200,60,30,.55), inset 0 1px 0 rgba(255,220,160,.55); }
-.cb-confirm:active { transform: scale(.95); }
 
 .stat {
   display: flex;
