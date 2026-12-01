@@ -1193,19 +1193,23 @@
       return distToRook(a) - distToRook(b);    // 同被攻击时，离车近的先
     });
 
-    // 只要有棋子被车架住，动的必须是它们中的一个，绝不让别的棋子代替
+    // 只要有棋子被车架住，优先动它们；但它们全都无路可逃时，
+    // 退而让其他棋子走一步（否则整个敌方回合会卡住、谁都不动）
     const threatened = order.filter((p) => hunted.has(posKey(p.col, p.row)));
-    const pool = threatened.length ? threatened : order;
+    const rest = order.filter((p) => !hunted.has(posKey(p.col, p.row)));
+    const pools = threatened.length ? [threatened, rest] : [order];
 
-    for (const strict of [true, false]) {
-      for (const piece of pool) {
-        const spot = bestSpotFor(piece, rook, occ, strict);
-        if (!spot) continue;
+    for (const pool of pools) {
+      for (const strict of [true, false]) {
+        for (const piece of pool) {
+          const spot = bestSpotFor(piece, rook, occ, strict);
+          if (!spot) continue;
 
-        piece.col = spot.col;
-        piece.row = spot.row;
-        state.lastFled = piece.id;
-        return;
+          piece.col = spot.col;
+          piece.row = spot.row;
+          state.lastFled = piece.id;
+          return;
+        }
       }
     }
   }
