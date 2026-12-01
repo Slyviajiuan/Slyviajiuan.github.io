@@ -690,8 +690,8 @@ body {
 }
 
 /* ============== 十字火炮 —— 参考 ph-beam 分层火焰 ============== */
-/* feTurbulence 滤波器让火焰有真实紊流抖动；
-   分层：beam-gdim 屏幕暗层 → aura 外焰(大模糊) → envelope 中焰(黄) → core 白核 → burst 爆核
+/* 分层：aura 外焰 → envelope 中焰(黄) → core 白核 → burst 爆核
+   （无 SVG 模糊滤镜，靠 radialGradient 自身柔边，手机端不卡）
    熄灭时 scaleY 收缩（像"水管收回去"），不是 opacity 同时淡出 */
 
 .beam-defs { width: 0; height: 0; overflow: hidden; position: absolute; }
@@ -754,6 +754,8 @@ body {
   transform-box: fill-box;
   transform-origin: center center;
   opacity: 0;
+  /* 提升为独立合成层：scale 动画交给 GPU，避免每帧重绘整块 SVG */
+  will-change: transform, opacity;
 }
 /* 等爆点(.04s) 再开始喷，生长拉长到 2.0s */
 .beam-group.is-firing .ph-aura     { animation: phFire 2.0s ease forwards; animation-delay: .04s; }

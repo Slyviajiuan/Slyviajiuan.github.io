@@ -828,7 +828,7 @@
    * Canvas 十字火炮特效 —— 真实火焰 + 物理粒子
    * 生命周期：0-300ms 生长 → 300-1150ms 湮灭（含黑烟）→ 1150-1350ms 缓冲
    */
-  // —— 十字火炮 SVG 特效：feTurbulence 滤波器 + 四层 beam（aura→envelope→core→burst）+ gDim 暗层 ——
+  // —— 十字火炮 SVG 特效：四层 beam（aura→envelope→core→burst），纯渐变无滤镜 ——
   function drawCrossBeamFX(col, row) {
     const NS = 'http://www.w3.org/2000/svg';
     const cx = PAD + col * CELL;
@@ -850,17 +850,17 @@
     const orb = document.createElementNS(NS, 'g');
     orb.classList.add('beam-source-orb');
     orb.innerHTML = `
-      <ellipse rx="58" ry="44" fill="url(#beamWhiteHot)" filter="url(#soft3)"/>
-      <ellipse rx="90" ry="70" fill="url(#beamYellow)" filter="url(#soft6)" opacity=".7"/>
-      <circle r="16" fill="#ffffff" filter="url(#soft3)"/>`;
+      <ellipse rx="58" ry="44" fill="url(#beamWhiteHot)"/>
+      <ellipse rx="90" ry="70" fill="url(#beamYellow)" opacity=".7"/>
+      <circle r="16" fill="#ffffff"/>`;
     center.appendChild(orb);
 
     // —— aura: 外焰（最大最模糊）——
     const aura = document.createElementNS(NS, 'g');
     aura.classList.add('ph-aura');
     aura.innerHTML = `
-      <g><ellipse cx="0" cy="0" rx="410" ry="130" fill="url(#beamAura)" filter="url(#soft6)" class="screen" opacity=".92"/></g>
-      <g transform="rotate(90)"><ellipse cx="0" cy="0" rx="410" ry="130" fill="url(#beamAura)" filter="url(#soft6)" class="screen" opacity=".92"/></g>
+      <g><ellipse cx="0" cy="0" rx="410" ry="130" fill="url(#beamAura)" opacity=".92"/></g>
+      <g transform="rotate(90)"><ellipse cx="0" cy="0" rx="410" ry="130" fill="url(#beamAura)" opacity=".92"/></g>
     `;
     center.appendChild(aura);
 
@@ -869,12 +869,12 @@
     env.classList.add('ph-envelope');
     env.innerHTML = `
       <g>
-        <ellipse cx="0" cy="0" rx="390" ry="52" fill="url(#beamYellow)" filter="url(#soft3)" class="screen"/>
-        <ellipse cx="0" cy="0" rx="380" ry="20" fill="url(#beamWhiteHot)" filter="url(#soft3)" class="screen"/>
+        <ellipse cx="0" cy="0" rx="390" ry="52" fill="url(#beamYellow)"/>
+        <ellipse cx="0" cy="0" rx="380" ry="20" fill="url(#beamWhiteHot)"/>
       </g>
       <g transform="rotate(90)">
-        <ellipse cx="0" cy="0" rx="390" ry="52" fill="url(#beamYellow)" filter="url(#soft3)" class="screen"/>
-        <ellipse cx="0" cy="0" rx="380" ry="20" fill="url(#beamWhiteHot)" filter="url(#soft3)" class="screen"/>
+        <ellipse cx="0" cy="0" rx="390" ry="52" fill="url(#beamYellow)"/>
+        <ellipse cx="0" cy="0" rx="380" ry="20" fill="url(#beamWhiteHot)"/>
       </g>
     `;
     center.appendChild(env);
@@ -884,13 +884,13 @@
     core.classList.add('ph-core');
     core.innerHTML = `
       <g>
-        <ellipse cx="0" cy="0" rx="380" ry="14" fill="url(#beamWhiteHot)" filter="url(#soft3)" class="screen"/>
-        <path filter="url(#soft3)" class="screen" fill="#ffffff"
+        <ellipse cx="0" cy="0" rx="380" ry="14" fill="url(#beamWhiteHot)"/>
+        <path class="screen" fill="#ffffff"
           d="M-410,0 L-330,-14 L-250,4 L-170,-10 L-100,8 L-30,-6 L0,0 L30,-6 L100,8 L170,-10 L250,4 L330,-14 L410,0 L330,14 L250,-4 L170,10 L100,-8 L30,6 L0,0 L-30,6 L-100,-8 L-170,10 L-250,-4 L-330,14 Z"/>
       </g>
       <g transform="rotate(90)">
-        <ellipse cx="0" cy="0" rx="380" ry="14" fill="url(#beamWhiteHot)" filter="url(#soft3)" class="screen"/>
-        <path filter="url(#soft3)" class="screen" fill="#ffffff"
+        <ellipse cx="0" cy="0" rx="380" ry="14" fill="url(#beamWhiteHot)"/>
+        <path class="screen" fill="#ffffff"
           d="M0,-410 L-14,-330 L4,-250 L-10,-170 L8,-100 L-30,-30 L0,0 L60,-30 L8,-100 L-10,-170 L4,-250 L-14,-330 L0,-410 L14,-330 L-4,-250 L10,-170 L-8,-100 L30,-30 L0,0 L-30,30 L-8,100 L10,170 L-4,250 L14,330 Z"/>
       </g>
     `;
@@ -900,8 +900,8 @@
     const burst = document.createElementNS(NS, 'g');
     burst.classList.add('ph-burst');
     burst.innerHTML = `
-      <ellipse rx="60" ry="40" fill="url(#beamYellow)" filter="url(#soft6)" class="screen"/>
-      <ellipse rx="22" ry="16" fill="url(#beamWhiteHot)" filter="url(#soft3)" class="screen"/>
+      <ellipse rx="60" ry="40" fill="url(#beamYellow)"/>
+      <ellipse rx="22" ry="16" fill="url(#beamWhiteHot)"/>
     `;
     center.appendChild(burst);
 
