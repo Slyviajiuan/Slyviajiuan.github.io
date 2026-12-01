@@ -451,11 +451,10 @@ body {
   cursor: pointer;
   text-shadow: 0 1px 0 rgba(255,240,205,.45);
 
-  /* ⚠ 时长必须匹配 game.js 计时器：SLIDE_MS=600, TRANSFORM_DOWN_MS=300 */
+  /* ⚠ box-shadow 过渡在手机上每帧重绘，去掉 */
   transition:
     left .6s cubic-bezier(.3, .7, .3, 1),
     top  .6s cubic-bezier(.3, .7, .3, 1),
-    box-shadow .16s,
     transform .18s cubic-bezier(.3, .7, .3, 1);
 }
 
@@ -788,11 +787,11 @@ body {
 .beam-smoke {
   position: absolute;
   pointer-events: none;
-  width: 32px; height: 32px;
+  width: 50px; height: 50px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(60,55,50,.55) 0%, rgba(40,35,30,.35) 40%, rgba(30,25,20,.15) 70%, transparent 100%);
-  filter: blur(5px);
+  /* 用更大的 radial gradient 柔边代替 filter:blur（后者手机每帧重绘） */
+  background: radial-gradient(circle, rgba(70,65,60,.55) 0%, rgba(45,40,35,.4) 25%, rgba(30,25,20,.15) 60%, transparent 100%);
   opacity: 0;
   animation: smoke-rise 1.2s ease-out forwards;
   animation-delay: var(--smoke-delay, 0ms);
@@ -807,12 +806,11 @@ body {
 .beam-ember {
   position: absolute;
   pointer-events: none;
-  width: 4px; height: 4px;
+  width: 6px; height: 6px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  mix-blend-mode: screen;
-  background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,220,140,.9) 40%, rgba(255,120,30,.5) 70%, transparent 100%);
-  box-shadow: 0 0 5px rgba(255,200,80,.9);
+  /* 去掉 mix-blend-mode（手机每帧合成），纯径向渐变自发光 */
+  background: radial-gradient(circle, #fff8d8 0%, #ffd980 30%, #ff902a 65%, transparent 100%);
   opacity: 0;
   animation: ember-shoot .55s cubic-bezier(.25,.6,.36,1) forwards;
   animation-delay: var(--ember-delay, 0ms);

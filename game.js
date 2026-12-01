@@ -909,7 +909,7 @@
     const px = (PAD + col * CELL) / VIEW_W * 100 + '%';
     const py = (PAD + row * CELL) / VIEW_H * 100 + '%';
 
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 18; i++) {
       const axis = Math.random() < .5 ? 'h' : 'v';
       const dir  = Math.random() < .5 ? 1 : -1;
       const spread = (Math.random() - .5) * 18;
@@ -928,7 +928,7 @@
     }
 
     const spawnSmoke = () => {
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 6; i++) {
         const sx = (Math.random() - .5) * 16;
         const sy = 18 + Math.random() * 28;
         const el = document.createElement('div');
