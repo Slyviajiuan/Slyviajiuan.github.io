@@ -1,4 +1,4 @@
-﻿﻿(() => {
+﻿﻿﻿﻿(() => {
   'use strict';
 
   const COLS = 9;   // 九路
@@ -76,8 +76,21 @@
   const posKey = (col, row) => col + ',' + row;
   const inBounds = (col, row) => col >= 0 && col < COLS && row >= 0 && row < ROWS;
 
-  const xPct = (col) => ((PAD + col * CELL) / VIEW_W) * 100;
-  const yPct = (row) => ((PAD + row * CELL) / VIEW_H) * 100;
+  // piece 的 left/top % 基于 grid 实际尺寸，确保和 SVG 内部线条严格对齐
+  function getGridMetrics() {
+    const g = document.querySelector('.grid');
+    if (!g) return { w: VIEW_W, h: VIEW_H };
+    const r = g.getBoundingClientRect();
+    return { w: r.width || VIEW_W, h: r.height || VIEW_H };
+  }
+  const xPct = (col) => {
+    const { w } = getGridMetrics();
+    return ((PAD + col * CELL) / VIEW_W) * 100;
+  };
+  const yPct = (row) => {
+    const { h } = getGridMetrics();
+    return ((PAD + row * CELL) / VIEW_H) * 100;
+  };
   const randInt = (n) => Math.floor(Math.random() * n);
 
   function occupancy() {
@@ -1468,4 +1481,10 @@
 
   startGame();
 
+  // —— 调试入口：在 Console 里直接触发十字火炮 ——
+  window.__debugBeam = (col = 4, row = 4) => triggerCrossBeam(col, row);
+  window.__debugTest = () => {
+    state.crossBeam = true;
+    triggerCrossBeam(4, 4);
+  };
 })();
