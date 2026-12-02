@@ -1,4 +1,4 @@
-﻿﻿﻿﻿(() => {
+﻿﻿﻿﻿﻿﻿(() => {
   'use strict';
 
   const COLS = 9;   // 九路
@@ -324,23 +324,42 @@
       const rook = playerRook();
       const occ = occupancy();
 
-      // 將：全棋盘随机一个空位
-      const gSpot = randomSpawnSpot();
-      if (!gSpot) return;
+      // 將：优先选四角斜位全部可用的格子，避免将靠墙/贴边导致士只刷出一两个
+      const dirs = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+      const fullSpots = [];   // 四个斜角都能放士
+      let bestSpots = [];     // 退而求其次：斜角可用数最多的格子
+      let bestCount = -1;
+      for (let col = 0; col < COLS; col += 1) {
+        for (let row = 0; row < ROWS; row += 1) {
+          if (occ.has(posKey(col, row))) continue;
+          if (rook && col === rook.col && row === rook.row) continue;
+          const diags = [];
+          for (const [dc, dr] of dirs) {
+            const c = col + dc, r = row + dr;
+            if (!inBounds(c, r)) continue;
+            if (rook && (c === rook.col || r === rook.row)) continue;
+            if (occ.has(posKey(c, r))) continue;
+            diags.push({ col: c, row: r });
+          }
+          const spot = { col, row, diags };
+          if (diags.length === dirs.length) fullSpots.push(spot);
+          if (diags.length > bestCount) {
+            bestCount = diags.length;
+            bestSpots = [spot];
+          } else if (diags.length === bestCount) {
+            bestSpots.push(spot);
+          }
+        }
+      }
+      const gPool = fullSpots.length ? fullSpots : bestSpots;
+      if (!gPool.length) return;
+      const gSpot = gPool[randInt(gPool.length)];
       const gCol = gSpot.col, gRow = gSpot.row;
 
-      const dirs = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
       const plan = [{ type: 'general', col: gCol, row: gRow }];
-      for (const [dc, dr] of dirs) {
-        const c = gCol + dc, r = gRow + dr;
-        if (!inBounds(c, r)) continue;
-        if (rook && (c === rook.col || r === rook.row)) continue;
-        if (occ.has(posKey(c, r))) continue;
-        plan.push({ type: 'advisor', col: c, row: r });
-      }
+      for (const d of gSpot.diags) plan.push({ type: 'advisor', col: d.col, row: d.row });
 
-      // Corner 保底：如果对角方向全被边界 / 车挡 / 占填满了（plan 只有将自己），
-      // 退一步在 general 周围 2 格内找任何空位放一个士（保证至少有 1 个）
+      // 保底：棋盘极度拥挤、将的斜角一个都放不下时，在将周围 2 格内补 1 个士
       if (plan.length === 1) {
         const fallbackSpots = [];
         for (let dc = -2; dc <= 2; dc += 1) {
